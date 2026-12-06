@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#15152a">
+<title>Pokémon Encyclopedia | Pokédex</title>
+<style>
+:root{--bg:#10101e;--panel:#1c1c32;--panel2:#272744;--line:#424264;--gold:#ffd76b;--muted:#b8b8d0;--text:#f6f5ff;--accent:#ff657a}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#29234a 0%,#10101e 52%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:28px 16px 22px;text-align:center;background:linear-gradient(120deg,#22244b,#472a56);border-bottom:1px solid var(--line)}
+header h1{margin:0;color:var(--gold);font-size:clamp(26px,6vw,42px)}
+header p{margin:8px 0 0;color:#e1deef}
+main{max-width:1150px;margin:auto;padding:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:14px 0}
+.toolbar{display:grid;grid-template-columns:1.6fr 1fr 1fr 1.2fr;gap:9px}
+input,select{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;background:#111126;color:white;font-size:15px;min-width:0}
+button{font:inherit;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px;text-align:center}
+.stat b{display:block;color:var(--gold);font-size:23px}.stat span{color:var(--muted);font-size:12px}
+h2{font-size:20px;color:var(--gold);margin:7px 0 12px}
+.subtle{font-size:13px;line-height:1.6;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;margin:12px 0}
+.poke-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px;text-align:center;min-width:0;transition:.15s}
+.poke-card:hover{border-color:var(--gold);transform:translateY(-2px)}
+.poke-card img{width:100%;max-width:130px;aspect-ratio:1;object-fit:contain}
+.poke-card .num{font-size:11px;color:var(--muted)}.poke-card .name{font-weight:750;overflow-wrap:anywhere}
+.poke-card button{width:100%;margin-top:7px;padding:8px;border:0;border-radius:8px;background:#3a3763;color:white}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0}
+.pill{display:inline-block;border-radius:999px;padding:5px 9px;font-size:12px;background:#343454;border:1px solid #525278;color:#fff}
+.type-normal{background:#77746a}.type-fire{background:#b84b35}.type-water{background:#3476b6}.type-electric{background:#ad8a17}.type-grass{background:#438b4b}.type-ice{background:#4f9d9d}.type-fighting{background:#963c3c}.type-poison{background:#874a9b}.type-ground{background:#a17b42}.type-flying{background:#6c6bad}.type-psychic{background:#b74e82}.type-bug{background:#788d2d}.type-rock{background:#817346}.type-ghost{background:#61518e}.type-dragon{background:#5c4ab5}.type-dark{background:#53434a}.type-steel{background:#71808d}.type-fairy{background:#ae719b}
+.special-badge{display:inline-block;padding:4px 7px;border-radius:7px;font-size:10px;font-weight:800;margin:5px 2px 0;background:#54416f;color:#fff0b8;border:1px solid #8870a8}
+.badge-legendary{background:#6a4b18;color:#ffe39a;border-color:#b88b39}.badge-mythical{background:#66385c;color:#ffd4f2;border-color:#ad6d9b}.badge-ultra{background:#244f65;color:#c7f1ff;border-color:#4a9ab9}.badge-paradox{background:#414b35;color:#e2ffc6;border-color:#829d61}
+#detail{display:none}
+.detail-head{display:grid;grid-template-columns:230px 1fr;gap:18px;align-items:center}
+.art{width:100%;max-width:230px;aspect-ratio:1;object-fit:contain;background:radial-gradient(circle,#3b345d,#202039);border-radius:15px}
+.detail-title{font-size:clamp(23px,5vw,32px);margin:0;color:var(--gold)}
+.tabrow{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0}
+.tab{padding:9px 13px;border-radius:9px;border:1px solid var(--line);background:#252541;color:white}
+.tab.active{background:var(--gold);color:#211b31;border-color:var(--gold);font-weight:800}
+.section{background:#17172b;border:1px solid #373752;border-radius:12px;padding:13px;margin:10px 0}
+.section h3{color:var(--gold);margin:0 0 10px;font-size:17px}
+.statrow{display:grid;grid-template-columns:90px 1fr 38px;gap:8px;align-items:center;margin:8px 0;font-size:13px}
+.bar{height:9px;background:#35354d;border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff7891,#ffd76b);border-radius:20px}
+.evo-tree{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.evo-node{border:1px solid #4c4c70;background:#282846;border-radius:11px;padding:9px;text-align:center;min-width:100px}
+.evo-node img{width:78px;height:78px;object-fit:contain;display:block;margin:auto}
+.evo-branch{border-left:2px solid #57577b;margin:8px 0 8px 16px;padding-left:13px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.item{background:#252541;border:1px solid #414164;border-radius:10px;padding:10px;font-size:13px;min-width:0}
+.item button{background:none;border:0;color:#fff;text-align:left;width:100%;padding:0;font-weight:700}
+.item small{display:block;color:var(--muted);margin-top:5px;line-height:1.5}
+.badge{font-size:11px;color:#201b2a;background:var(--gold);border-radius:20px;padding:3px 7px;display:inline-block;margin:3px 2px}
+.pager{display:flex;justify-content:center;align-items:center;gap:10px;margin:18px 0}
+.pager button,.action{border:0;border-radius:9px;background:var(--gold);color:#211b31;padding:10px 14px;font-weight:800}
+.pager button:disabled{opacity:.35;cursor:not-allowed}
+.empty{text-align:center;color:var(--muted);padding:25px}
+.loading{color:var(--gold);padding:14px;text-align:center}
+footer{text-align:center;padding:26px 12px;color:var(--muted);font-size:12px}
+a{color:var(--gold)}
+@media(max-width:760px){.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}}
+@media(max-width:520px){.toolbar{grid-template-columns:1fr}.toolbar input{grid-column:auto}.detail-head{grid-template-columns:1fr;text-align:center}.art{margin:auto;max-width:190px}.stats{gap:6px}.stat{padding:8px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+ <h1>⚡ Pokémon Encyclopedia</h1>
+ <p>Pokédex • โปเกมอนตำนาน • วิวัฒนาการ • ความสามารถ • ท่าโจมตี • ค่าสถานะ</p>
+</header>
+<main>
+ <div class="stats">
+  <div class="stat"><b id="total">1,025</b><span>โปเกมอนใน National Pokédex</span></div>
+  <div class="stat"><b>9</b><span>เจเนอเรชัน</span></div>
+  <div class="stat"><b>18</b><span>ประเภท (Types)</span></div>
+ </div>
+ <section class="panel">
+  <h2>🔎 ค้นหา Pokédex</h2>
+  <div class="toolbar">
+   <input id="search" placeholder="ค้นหาชื่อหรือหมายเลข เช่น Pikachu หรือ 25">
+   <select id="typeFilter"><option value="">ทุกประเภท</option></select>
+   <select id="genFilter">
+    <option value="">ทุกเจเนอเรชัน</option>
+    <option value="1">Gen 1 · Kanto</option><option value="2">Gen 2 · Johto</option>
+    <option value="3">Gen 3 · Hoenn</option><option value="4">Gen 4 · Sinnoh</option>
+    <option value="5">Gen 5 · Unova</option><option value="6">Gen 6 · Kalos</option>
+    <option value="7">Gen 7 · Alola</option><option value="8">Gen 8 · Galar / Hisui</option>
+    <option value="9">Gen 9 · Paldea</option>
+   </select>
+   <select id="specialFilter">
+    <option value="">ทุกหมวดหมู่</option>
+    <option value="legendary">🏆 โปเกมอนตำนาน (Legendary)</option>
+    <option value="mythical">✨ โปเกมอนมายา (Mythical)</option>
+    <option value="ultra">🌌 อุลตร้าบีสต์ (Ultra Beasts)</option>
+    <option value="paradox">⏳ โปเกมอนพาราด็อกซ์ (Paradox)</option>
+   </select>
+  </div>
+  <p class="subtle">เลือกหมวดหมู่เพื่อแยกดูโปเกมอนตำนาน มายา อุลตร้าบีสต์ และพาราด็อกซ์ได้ทันที แตะโปเกมอนเพื่อเปิดข้อมูลละเอียด</p>
+ </section>
+ <div id="status" class="loading">กำลังโหลดรายชื่อโปเกมอน...</div>
+ <div id="cards" class="grid"></div>
+ <div class="pager">
+  <button id="prev">ก่อนหน้า</button><span id="pageLabel" class="subtle">หน้า 1</span><button id="next">ถัดไป</button>
+ </div>
+ <section id="detail" class="panel">
+  <button class="action" id="closeDetail">← กลับไปยัง Pokédex</button>
+  <div id="detailBody"></div>
+ </section>
+</main>
+<footer>
+ข้อมูลโปเกมอนจาก <a href="https://pokeapi.co/" target="_blank" rel="noopener">PokéAPI</a> · แฟนเมด ไม่ใช่เว็บไซต์ทางการของ Pokémon
+<br>ข้อมูล National Pokédex #001–#1025 · ต้องเชื่อมต่ออินเทอร์เน็ตเพื่อโหลดรายละเอียด
+</footer>
+<script>
+const API='https://pokeapi.co/api/v2';
+const ART='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/';
+const TYPE_TH={normal:'ปกติ',fire:'ไฟ',water:'น้ำ',electric:'ไฟฟ้า',grass:'พืช',ice:'น้ำแข็ง',fighting:'ต่อสู้',poison:'พิษ',ground:'ดิน',flying:'บิน',psychic:'พลังจิต',bug:'แมลง',rock:'หิน',ghost:'ผี',dragon:'มังกร',dark:'ความมืด',steel:'เหล็ก',fairy:'แฟรี่'};
+const STAT_TH={hp:'HP',attack:'โจมตี',defense:'ป้องกัน','special-attack':'โจมตีพิเศษ','special-defense':'ป้องกันพิเศษ',speed:'ความเร็ว'};
+const METHOD_TH={'level-up':'เพิ่มเลเวล','machine':'TM / HM','tutor':'ผู้สอนท่า','egg':'ฟักไข่','stadium-surfing-pikachu':'Stadium','lightning-rod':'Lightning Rod','form-change':'เปลี่ยนร่าง','remarkable-move':'ท่าพิเศษ'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap=s=>String(s||'').split('-').map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join(' ');
+
+// รายชื่ออ้างอิงตาม National Pokédex #001–#1025
+const SPECIAL_IDS={
+ legendary:new Set([
+  144,145,146,150,
+  243,244,245,249,250,
+  377,378,379,380,381,382,383,384,
+  480,481,482,483,484,485,486,487,488,
+  638,639,640,641,642,643,644,645,646,
+  716,717,718,
+  772,773,785,786,787,788,789,790,791,792,800,
+  888,889,890,891,892,894,895,896,897,898,905,
+  1001,1002,1003,1004,1007,1008,1014,1015,1016,1017,1024
+ ]),
+ mythical:new Set([
+  151,251,385,386,489,490,491,492,493,
+  494,647,648,649,719,720,721,801,802,807,808,809,893,1025
+ ]),
+ ultra:new Set([793,794,795,796,797,798,799,803,804,805,806]),
+ paradox:new Set([
+  984,985,986,987,988,989,990,991,992,993,994,995,
+  1005,1006,1009,1010,1020,1021,1022,1023
+ ])
+};
+const SPECIAL_INFO={
+ legendary:{label:'Legendary',th:'โปเกมอนตำนาน',className:'badge-legendary'},
+ mythical:{label:'Mythical',th:'โปเกมอนมายา',className:'badge-mythical'},
+ ultra:{label:'Ultra Beast',th:'อุลตร้าบีสต์',className:'badge-ultra'},
+ paradox:{label:'Paradox',th:'โปเกมอนพาราด็อกซ์',className:'badge-paradox'}
+};
+const $cache=new Map();
+let all=[],filtered=[],page=0,selected=null,activeTab='overview',renderToken=0;
+const PAGE_SIZE=48;
+
+async function get(url){
+ if($cache.has(url))return $cache.get(url);
+ const promise=fetch(url).then(r=>{if(!r.ok)throw new Error('โหลดข้อมูลไม่สำเร็จ ('+r.status+')');return r.json()});
+ $cache.set(url,promise);
+ try{return await promise}catch(e){$cache.delete(url);throw e}
+}
+function idFromUrl(url){return Number(url.match(/\/(\d+)\/?$/)?.[1]||0)}
+function sprite(id){return ART+id+'.png'}
+function specialTypes(id){return Object.keys(SPECIAL_IDS).filter(k=>SPECIAL_IDS[k].has(id))}
+function specialBadges(id){return specialTypes(id).map(k=>`<span class="special-badge ${SPECIAL_INFO[k].className}">${SPECIAL_INFO[k].label}</span>`).join('')}
+
+async function init(){
+ const typeSelect=$('typeFilter');
+ Object.entries(TYPE_TH).forEach(([key,value])=>{const o=document.createElement('option');o.value=key;o.textContent=value+' · '+cap(key);typeSelect.appendChild(o)});
+ try{
+  const data=await get(API+'/pokemon-species?limit=1025&offset=0');
+  all=data.results.map(x=>({name:x.name,id:idFromUrl(x.url)})).filter(x=>x.id>0).sort((a,b)=>a.id-b.id);
+  $('total').textContent=all.length.toLocaleString('en-US');
+  $('status').textContent='โหลดรายชื่อแล้ว '+all.length.toLocaleString('en-US')+' ตัว';
+  applyFilters();
+ }catch(e){$('status').textContent='เชื่อมต่อ PokéAPI ไม่ได้ กรุณาตรวจอินเทอร์เน็ตแล้วรีเฟรชหน้า'}
+}
+function applyFilters(){
+ const q=$('search').value.trim().toLowerCase();
+ filtered=all.filter(p=>!q||p.name.includes(q)||String(p.id)===q||String(p.id).padStart(4,'0')===q);
+ page=0;render();
+}
+async function render(){
+ const token=++renderToken,t=$('typeFilter').value,g=$('genFilter').value,special=$('specialFilter').value;
+ try{
+  const requests=[];
+  if(t)requests.push(get(API+'/type/'+t).then(d=>new Set(d.pokemon.map(x=>idFromUrl(x.pokemon.url)))));else requests.push(Promise.resolve(null));
+  if(g)requests.push(get(API+'/generation/'+g).then(d=>new Set(d.pokemon_species.map(x=>idFromUrl(x.url)))));else requests.push(Promise.resolve(null));
+  const [typeSet,genSet]=await Promise.all(requests);
+  if(token!==renderToken)return;
+  const rows=filtered.filter(p=>(!typeSet||typeSet.has(p.id))&&(!genSet||genSet.has(p.id))&&(!special||SPECIAL_IDS[special]?.has(p.id)));
+  const pages=Math.max(1,Math.ceil(rows.length/PAGE_SIZE));page=Math.min(page,pages-1);
+  $('cards').innerHTML='';
+  const slice=rows.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE);
+  if(!slice.length){$('cards').innerHTML='<div class="empty">ไม่พบโปเกมอนที่ค้นหา</div>'}
+  slice.forEach(p=>{
+   const card=document.createElement('article');card.className='poke-card';
+   const img=document.createElement('img');img.loading='lazy';img.src=sprite(p.id);img.alt=p.name;img.onerror=()=>{img.onerror=null;img.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/'+p.id+'.png'};
+   const no=document.createElement('div');no.className='num';no.textContent='#'+String(p.id).padStart(4,'0');
+   const name=document.createElement('div');name.className='name';name.textContent=cap(p.name);
+   const badges=document.createElement('div');badges.innerHTML=specialBadges(p.id);
+   const btn=document.createElement('button');btn.textContent='ดูข้อมูล';btn.onclick=()=>openPokemon(p.id);
+   card.append(img,no,name,badges,btn);$('cards').appendChild(card);
+  });
+  $('status').textContent=`พบ ${rows.length.toLocaleString('en-US')} ตัว`;
+  $('pageLabel').textContent=`หน้า ${page+1} / ${pages}`;
+  $('prev').disabled=page===0;$('next').disabled=page>=pages-1;
+ }catch(e){$('status').textContent='โหลดตัวกรองไม่สำเร็จ กรุณาลองใหม่'}
+}
+$('search').addEventListener('input',applyFilters);
+$('typeFilter').addEventListener('change',()=>{page=0;render()});
+$('genFilter').addEventListener('change',()=>{page=0;render()});
+$('specialFilter').addEventListener('change',()=>{page=0;render()});
+$('prev').onclick=()=>{page=Math.max(0,page-1);render();window.scrollTo({top:0,behavior:'smooth'})};
+$('next').onclick=()=>{page++;render();window.scrollTo({top:0,behavior:'smooth'})};
+$('closeDetail').onclick=()=>{$('detail').style.display='none';window.scrollTo({top:0,behavior:'smooth'})};
+
+async function openPokemon(id,speciesId){
+ $('detail').style.display='block';$('detailBody').innerHTML='<div class="loading">กำลังโหลดข้อมูลโปเกมอน...</div>';
+ $('detail').scrollIntoView({behavior:'smooth'});
+ try{
+  const [p,s]=await Promise.all([get(API+'/pokemon/'+id),get(API+'/pokemon-species/'+(speciesId||id))]);
+  selected={p,s};activeTab='overview';drawDetail();
+ }catch(e){$('detailBody').innerHTML='<p class="empty">เกิดข้อผิดพลาด: '+esc(e.message)+'</p>'}
+}
+function openForm(id){openPokemon(id,selected.s.id)}
+
+function drawDetail(){
+ const {p,s}=selected;
+ const art=p.sprites.other?.['official-artwork']?.front_default||p.sprites.front_default||sprite(p.id);
+ const types=p.types.map(x=>`<span class="pill type-${x.type.name}">${TYPE_TH[x.type.name]||cap(x.type.name)} · ${cap(x.type.name)}</span>`).join('');
+ const tabs=[['overview','ภาพรวม'],['evolution','วิวัฒนาการ'],['abilities','ความสามารถ'],['moves','ท่าโจมตี'],['forms','ร่างต่าง ๆ']];
+ const jp=s.names.find(x=>x.language.name==='ja')?.name||'';
+ const special=specialBadges(s.id);
+ $('detailBody').innerHTML=`
+ <div class="detail-head">
+  <img class="art" src="${esc(art)}" alt="${esc(p.name)}">
+  <div><div class="subtle">National Pokédex #${String(s.id).padStart(4,'0')} · ${esc(s.generation.name.replace('generation-','Generation '))}</div>
+   <h2 class="detail-title">${esc(cap(p.name))} <small class="subtle">${esc(jp)}</small></h2><div class="pills">${types}</div>
+   <div class="subtle">ส่วนสูง ${(p.height/10).toFixed(1)} เมตร · น้ำหนัก ${(p.weight/10).toFixed(1)} กก.</div>
+   ${special}
+  </div>
+ </div>
+ <div class="tabrow">${tabs.map(([id,label])=>`<button class="tab ${activeTab===id?'active':''}" data-tab="${id}">${label}</button>`).join('')}</div>
+ <div id="tabContent"></div>`;
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{activeTab=b.dataset.tab;drawDetail()});
+ renderTab();
+}
+async function renderTab(){
+ const target=$('tabContent');if(!target)return;
+ target.innerHTML='<div class="loading">กำลังเตรียมข้อมูล...</div>';
+ const {p,s}=selected;
+ if(activeTab==='overview'){
+  const stats=p.stats.map(x=>`<div class="statrow"><span>${STAT_TH[x.stat.name]||cap(x.stat.name)}</span><div class="bar"><i style="width:${Math.min(100,x.base_stat/180*100)}%"></i></div><b>${x.base_stat}</b></div>`).join('');
+  const flavor=s.flavor_text_entries.find(x=>x.language.name==='en')?.flavor_text?.replace(/[\n\f]/g,' ')||'ไม่มีคำอธิบาย';
+  target.innerHTML=`<div class="section"><h3>ค่าสถานะพื้นฐาน</h3>${stats}<p class="subtle">ผลรวมค่าสถานะ: ${p.stats.reduce((a,x)=>a+x.base_stat,0)}</p></div>
+  <div class="section"><h3>ข้อมูลสายพันธุ์</h3><p>${esc(flavor)}</p><p class="subtle">อัตราการจับ: ${s.capture_rate} · กลุ่มไข่: ${s.egg_groups.map(x=>cap(x.name)).join(', ')||'ไม่ระบุ'}</p></div>
+  <div class="section"><h3>ข้อมูลการต่อสู้</h3><p>ค่าประสบการณ์พื้นฐาน: ${p.base_experience??'ไม่ระบุ'}</p><p>ความสามารถติดตัว: ${p.abilities.map(a=>cap(a.ability.name)+(a.is_hidden?' (Hidden)':'')).join(', ')}</p></div>`;
+  const dmg={};
+  try{
+   const tys=await Promise.all(p.types.map(t=>get(t.type.url)));
+   if(selected.p!==p)return;
+   tys.forEach(t=>{const r=t.damage_relations;
+    r.double_damage_from.forEach(x=>dmg[x.name]=(dmg[x.name]??1)*2);
+    r.half_damage_from.forEach(x=>dmg[x.name]=(dmg[x.name]??1)*.5);
+    r.no_damage_from.forEach(x=>dmg[x.name]=0)});
+   const grp=[[4,'โดนหนัก ×4'],[2,'อ่อนแอ ×2'],[.5,'ทนทาน ×½'],[.25,'ทนมาก ×¼'],[0,'ไม่โดนเลย ×0']];
+   const html=grp.map(([v,l])=>{const list=Object.keys(dmg).filter(k=>dmg[k]===v);
+    return list.length?`<p class="subtle">${l}</p><div class="pills">${list.map(k=>`<span class="pill type-${k}">${TYPE_TH[k]||cap(k)}</span>`).join('')}</div>`:''}).join('');
+   target.insertAdjacentHTML('beforeend',`<div class="section"><h3>จุดอ่อน / จุดแข็ง</h3>${html}</div>`);
+  }catch(e){}
+ }
+ if(activeTab==='evolution'){
+  try{const chain=await get(s.evolution_chain.url);target.innerHTML='<div class="section"><h3>สายวิวัฒนาการ</h3><p class="subtle">เงื่อนไขอาจแตกต่างกันตามเกมและเวอร์ชัน</p>'+renderChain(chain.chain)+'</div>'}
+  catch(e){target.innerHTML='<p class="empty">ไม่สามารถโหลดสายวิวัฒนาการได้</p>'}
+ }
+ if(activeTab==='abilities'){
+  target.innerHTML='<div class="section"><h3>ความสามารถ (Abilities)</h3><div id="abilityList" class="list"></div></div>';
+  const box=$('abilityList');
+  for(const a of p.abilities){
+   const el=document.createElement('div');el.className='item';
+   const btn=document.createElement('button');btn.textContent=cap(a.ability.name)+(a.is_hidden?' · Hidden Ability':'');
+   const desc=document.createElement('small');desc.textContent='กดเพื่ออ่านคำอธิบาย';
+   btn.onclick=async()=>{desc.textContent='กำลังโหลด...';try{const d=await get(a.ability.url);const effect=d.effect_entries.find(x=>x.language.name==='en')?.short_effect||d.effect_entries.find(x=>x.language.name==='en')?.effect||'ไม่มีคำอธิบาย';desc.textContent=effect}catch(e){desc.textContent='โหลดคำอธิบายไม่สำเร็จ'}};
+   el.append(btn,desc);box.appendChild(el);
+  }
+ }
+ if(activeTab==='moves'){
+  const entries=p.moves.map(m=>{
+   const details=m.version_group_details||[];
+   const latest=details[details.length-1]||{};
+   const method=latest.move_learn_method?.name||'unknown';
+   return {name:m.move.name,url:m.move.url,method,level:latest.level_l
