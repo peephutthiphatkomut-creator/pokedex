@@ -293,4 +293,47 @@ async function renderTab(){
    const latest=details[details.length-1]||{};
    const method=latest.move_learn_method?.name||'unknown';
    return {name:m.move.name,url:m.move.url,method,level:latest.level_learned_at||0,versions:[...new Set(details.map(x=>x.version_group.name))]};
-  }).sort((a,b)=>a.method.localeCom
+  }).sort((a,b)=>a.method.localeCompare(b.method)||a.level-b.level||a.name.localeCompare(b.name));
+  target.innerHTML=`<div class="section"><h3>ท่าที่เรียนรู้ได้ทั้งหมด (${entries.length} ท่า)</h3><input id="moveSearch" placeholder="ค้นหาชื่อท่า..."><p class="subtle">เลือกท่าเพื่อดูพลัง ประเภท ความแม่นยำ และคำอธิบาย</p><div id="moveList" class="list"></div></div>`;
+  const list=$('moveList');
+  const drawMoves=q=>{list.innerHTML='';entries.filter(m=>m.name.includes(q)).forEach(m=>{
+   const el=document.createElement('div');el.className='item';const btn=document.createElement('button');btn.textContent=cap(m.name);
+   const sm=document.createElement('small');sm.textContent=(METHOD_TH[m.method]||cap(m.method))+(m.method==='level-up'?' · เลเวล '+m.level:'')+' · '+m.versions.slice(0,3).map(cap).join(', ');
+   btn.onclick=async()=>{sm.textContent='กำลังโหลดรายละเอียดท่า...';try{const d=await get(m.url);
+    const en=d.effect_entries.find(x=>x.language.name==='en');
+    const eff=(en?.short_effect||'').replace('$effect_chance',d.effect_chance??'');
+    sm.innerHTML=`<span class="pill type-${d.type.name}">${TYPE_TH[d.type.name]||cap(d.type.name)}</span> ${esc(cap(d.damage_class.name))}<br>พลัง ${d.power??'-'} · แม่นยำ ${d.accuracy??'-'} · PP ${d.pp??'-'}<br>${esc(eff)}`}
+   catch(e){sm.textContent='โหลดรายละเอียดท่าไม่สำเร็จ'}};
+   el.append(btn,sm);list.appendChild(el);
+  })};
+  drawMoves('');
+  $('moveSearch').addEventListener('input',e=>drawMoves(e.target.value.trim().toLowerCase().replace(/\s+/g,'-')));
+ }
+ if(activeTab==='forms'){
+  target.innerHTML='<div class="section"><h3>ร่างต่าง ๆ</h3><div class="list">'+s.varieties.map(v=>{const id=idFromUrl(v.pokemon.url);return `<div class="item"><button data-open="${id}">${esc(cap(v.pokemon.name))}${v.is_default?' · ปกติ':''}</button></div>`}).join('')+'</div></div>';
+  target.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openForm(b.dataset.open));
+ }
+}
+
+function evoCond(d){
+ if(!d)return '';const r=[];
+ if(d.min_level)r.push('เลเวล '+d.min_level);
+ if(d.item)r.push(cap(d.item.name));
+ if(d.trigger?.name==='trade')r.push('แลกเปลี่ยน');
+ if(d.min_happiness)r.push('ความสนิท '+d.min_happiness);
+ if(d.known_move)r.push('รู้ท่า '+cap(d.known_move.name));
+ if(d.time_of_day)r.push(d.time_of_day);
+ if(d.location)r.push(cap(d.location.name));
+ return r.join(' · ')||cap(d.trigger?.name||'');
+}
+function renderChain(n){
+ const id=idFromUrl(n.species.url);
+ const node=`<div class="evo-node"><img loading="lazy" src="${sprite(id)}" alt=""><div>${esc(cap(n.species.name))}</div><small class="subtle">#${id}</small></div>`;
+ if(!n.evolves_to.length)return `<div class="evo-tree">${node}</div>`;
+ const kids=n.evolves_to.map(k=>`<div class="evo-branch"><div class="subtle">⬇ ${esc(evoCond(k.evolution_details[0]))}</div>${renderChain(k)}</div>`).join('');
+ return `<div>${node}${kids}</div>`;
+}
+init();
+</script>
+</body>
+</html>
