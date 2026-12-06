@@ -122,7 +122,6 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cap=s=>String(s||'').split('-').map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join(' ');
 
-// รายชื่ออ้างอิงตาม National Pokédex #001–#1025
 const SPECIAL_IDS={
  legendary:new Set([
   144,145,146,150,
@@ -169,13 +168,14 @@ function specialBadges(id){return specialTypes(id).map(k=>`<span class="special-
 async function init(){
  const typeSelect=$('typeFilter');
  Object.entries(TYPE_TH).forEach(([key,value])=>{const o=document.createElement('option');o.value=key;o.textContent=value+' · '+cap(key);typeSelect.appendChild(o)});
+ all=Array.from({length:1025},(_,i)=>({id:i+1,name:''}));
+ $('total').textContent='1,025';
+ applyFilters();
  try{
   const data=await get(API+'/pokemon-species?limit=1025&offset=0');
-  all=data.results.map(x=>({name:x.name,id:idFromUrl(x.url)})).filter(x=>x.id>0).sort((a,b)=>a.id-b.id);
-  $('total').textContent=all.length.toLocaleString('en-US');
-  $('status').textContent='โหลดรายชื่อแล้ว '+all.length.toLocaleString('en-US')+' ตัว';
+  data.results.forEach(x=>{const p=all[idFromUrl(x.url)-1];if(p)p.name=x.name});
   applyFilters();
- }catch(e){$('status').textContent='เชื่อมต่อ PokéAPI ไม่ได้ กรุณาตรวจอินเทอร์เน็ตแล้วรีเฟรชหน้า'}
+ }catch(e){$('status').textContent+=' · โหลดชื่อไม่สำเร็จ (ค้นหาด้วยเลขได้)'}
 }
 function applyFilters(){
  const q=$('search').value.trim().toLowerCase();
@@ -197,9 +197,9 @@ async function render(){
   if(!slice.length){$('cards').innerHTML='<div class="empty">ไม่พบโปเกมอนที่ค้นหา</div>'}
   slice.forEach(p=>{
    const card=document.createElement('article');card.className='poke-card';
-   const img=document.createElement('img');img.loading='lazy';img.src=sprite(p.id);img.alt=p.name;img.onerror=()=>{img.onerror=null;img.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/'+p.id+'.png'};
+   const img=document.createElement('img');img.loading='lazy';img.src=sprite(p.id);img.alt=p.name||('#'+p.id);img.onerror=()=>{img.onerror=null;img.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/'+p.id+'.png'};
    const no=document.createElement('div');no.className='num';no.textContent='#'+String(p.id).padStart(4,'0');
-   const name=document.createElement('div');name.className='name';name.textContent=cap(p.name);
+   const name=document.createElement('div');name.className='name';name.textContent=p.name?cap(p.name):'...';
    const badges=document.createElement('div');badges.innerHTML=specialBadges(p.id);
    const btn=document.createElement('button');btn.textContent='ดูข้อมูล';btn.onclick=()=>openPokemon(p.id);
    card.append(img,no,name,badges,btn);$('cards').appendChild(card);
@@ -292,4 +292,5 @@ async function renderTab(){
    const details=m.version_group_details||[];
    const latest=details[details.length-1]||{};
    const method=latest.move_learn_method?.name||'unknown';
-   return {name:m.move.name,url:m.move.url,method,level:latest.level_l
+   return {name:m.move.name,url:m.move.url,method,level:latest.level_learned_at||0,versions:[...new Set(details.map(x=>x.version_group.name))]};
+  }).sort((a,b)=>a.method.localeCom
